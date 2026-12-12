@@ -1,0 +1,43 @@
+# Publishes @convertfly/sdk to npm on every version tag push, with a provenance statement.
+# Authentication uses npm Trusted Publishing (OIDC): no token is stored in this repository.
+
+name: Publish
+
+on:
+  push:
+    tags:
+      - '*.*.*'
+
+jobs:
+  publish:
+    name: Publish to npm
+    runs-on: ubuntu-latest
+
+    permissions:
+      id-token: write
+      contents: read
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 'lts/*'
+          registry-url: 'https://registry.npmjs.org'
+          cache: 'npm'
+
+      - name: Trusted publishing needs a recent npm
+        run: 'npm install -g npm@latest'
+
+      - name: Install dependencies
+        run: 'npm ci'
+
+      - name: Build and unit tests
+        run: 'npm run build && npm run test:unit'
+
+      - name: Tag must match package.json
+        run: 'test "$(node -p "require(\"./package.json\").version")" = "$GITHUB_REF_NAME"'
+
+      - name: Publish
+        run: 'npm publish --access public --provenance'

@@ -1,0 +1,55 @@
+{
+  "name": "@convertfly/sdk",
+  "version": "0.1.0",
+  "description": "Official JavaScript/TypeScript SDK for the ConvertFly file conversion API",
+  "license": "MIT",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "npm run test:unit && npm run test:smoke",
+    "test:unit": "node --test test/webhook.test.mjs",
+    "test:smoke": "node --test test/smoke.test.mjs",
+    "prepack": "npm run build"
+  },
+  "keywords": [
+    "convertfly",
+    "file conversion",
+    "pdf",
+    "convert",
+    "api",
+    "sdk"
+  ],
+  "homepage": "https://convertfly.io/docs/api",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/DizzusGmbH/convertfly-js.git"
+  },
+  "devDependencies": {
+    "@types/node": "^26.2.0",
+    "typescript": "^5.9.3"
+  },
+  "bugs": {
+    "url": "https://github.com/DizzusGmbH/convertfly-js/issues"
+  },
+  "author": {
+    "name": "ConvertFly",
+    "email": "hello@convertfly.io",
+    "url": "https://convertfly.io"
+  }
+}
