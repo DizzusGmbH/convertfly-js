@@ -101,7 +101,7 @@ export interface ConvertOptions {
 }
 
 export interface ConvertResult {
-  /** Temporary download URL of the converted file (24h) */
+  /** Download link of the converted file, valid for 1 hour (the file itself is kept 24 hours) */
   url: string
   /** Output filename */
   filename: string
@@ -436,7 +436,7 @@ export class ConvertFly {
    *
    * Creates an import/upload + convert + export/url job, uploads the file to
    * the presigned URL, confirms the upload, waits for the job to finish and
-   * returns the temporary download URL (valid 24 hours).
+   * returns the download link (valid for 1 hour).
    */
   async convert(input: string | Buffer | Uint8Array, opts: ConvertOptions): Promise<ConvertResult> {
     if (!opts?.to) {

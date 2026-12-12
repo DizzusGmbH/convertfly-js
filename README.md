@@ -18,7 +18,7 @@ Get an API key from your [ConvertFly dashboard](https://convertfly.io/dashboard)
 
 ```js
 const { url } = await client.convert('./report.md', { to: 'pdf' })
-console.log('Download (valid 24h):', url)
+console.log('Download link (valid for 1 hour):', url)
 
 // With options and a Buffer:
 const result = await client.convert(imageBuffer, {
