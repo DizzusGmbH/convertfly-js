@@ -7,9 +7,7 @@ import { basename, extname } from 'node:path'
 
 const DEFAULT_BASE_URL = 'https://convertfly.io/api/v1'
 
-// ---------------------------------------------------------------------------
 // Types
-// ---------------------------------------------------------------------------
 
 export type TaskStatus = 'waiting' | 'processing' | 'finished' | 'error'
 export type JobStatus = 'waiting' | 'processing' | 'finished' | 'error'
@@ -121,9 +119,7 @@ export interface ConvertFlyConfig {
   fetch?: typeof fetch
 }
 
-// ---------------------------------------------------------------------------
 // Errors
-// ---------------------------------------------------------------------------
 
 export class ConvertFlyError extends Error {
   /** HTTP status code (0 for client-side errors) */
@@ -163,9 +159,7 @@ function toError(status: number, body: any): ConvertFlyError {
   return new ConvertFlyError(message, status, code, body)
 }
 
-// ---------------------------------------------------------------------------
 // Webhook signature verification
-// ---------------------------------------------------------------------------
 
 /**
  * Compute a ConvertFly webhook signature: `v1=` + HMAC-SHA256 hex digest of
@@ -214,9 +208,7 @@ export function verifyWebhook(
   return timingSafeEqual(a, b)
 }
 
-// ---------------------------------------------------------------------------
 // MIME type guessing (minimal, for upload-confirm)
-// ---------------------------------------------------------------------------
 
 const MIME_TYPES: Record<string, string> = {
   pdf: 'application/pdf',
@@ -267,9 +259,7 @@ function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms))
 }
 
-// ---------------------------------------------------------------------------
 // Resources
-// ---------------------------------------------------------------------------
 
 export class JobsResource {
   constructor(private client: ConvertFly) {}
@@ -358,9 +348,7 @@ export class TasksResource {
   }
 }
 
-// ---------------------------------------------------------------------------
 // Client
-// ---------------------------------------------------------------------------
 
 export class ConvertFly {
   readonly jobs: JobsResource
@@ -381,9 +369,7 @@ export class ConvertFly {
     this.tasks = new TasksResource(this)
   }
 
-  // -------------------------------------------------------------------------
   // Low-level HTTP
-  // -------------------------------------------------------------------------
 
   async requestRaw<T>(
     method: string,
@@ -438,9 +424,7 @@ export class ConvertFly {
     return data
   }
 
-  // -------------------------------------------------------------------------
   // High-level helpers
-  // -------------------------------------------------------------------------
 
   /** GET /operations (public) */
   operations(): Promise<{ data: Array<Record<string, unknown>> }> {
@@ -459,7 +443,7 @@ export class ConvertFly {
       throw new ConvertFlyError('Missing "to" option (target format, e.g. { to: "pdf" })', 0)
     }
 
-    // ---- Read the input ----------------------------------------------------
+    // Read the input
     let bytes: Buffer
     let filename: string
     if (typeof input === 'string') {
@@ -476,7 +460,7 @@ export class ConvertFly {
 
     const inputFormat = opts.from ?? (extname(filename).slice(1).toLowerCase() || undefined)
 
-    // ---- Create the job ----------------------------------------------------
+    // Create the job
     const convertTask: TaskDefinition = {
       operation: 'convert',
       input: 'import-1',
@@ -493,7 +477,7 @@ export class ConvertFly {
       },
     })
 
-    // ---- Upload to the presigned URL --------------------------------------
+    // Upload to the presigned URL
     const importTask = job.tasks.find((t) => t.operation === 'import/upload')
     const upload = importTask?.result?.upload
     if (!importTask || !upload?.url || !upload?.s3_key) {
@@ -525,7 +509,7 @@ export class ConvertFly {
       )
     }
 
-    // ---- Confirm the upload ------------------------------------------------
+    // Confirm the upload
     await this.tasks.confirmUpload(importTask.id, {
       s3_key: upload.s3_key,
       filename,

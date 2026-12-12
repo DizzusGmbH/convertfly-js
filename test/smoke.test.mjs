@@ -1,8 +1,7 @@
 // Network smoke tests against the live API (https://convertfly.io/api/v1).
 // No API key required: these only exercise public behavior.
 //
-// - GET /openapi.json: 200 once the spec route is deployed; 404 is accepted
-//   today and reported as "pending deploy".
+// - GET /openapi.json must return the OpenAPI 3.1 document.
 // - POST /jobs without a key must return 401 with an error body.
 
 import { test } from 'node:test'
@@ -10,13 +9,9 @@ import assert from 'node:assert/strict'
 
 const BASE = process.env.CONVERTFLY_BASE_URL || 'https://convertfly.io/api/v1'
 
-test('GET /openapi.json is live, or 404 while deploy is pending', async () => {
+test('GET /openapi.json returns the OpenAPI document', async () => {
   const res = await fetch(`${BASE}/openapi.json`)
-  if (res.status === 404) {
-    console.log('openapi.json not deployed yet (404) - accepted as pending deploy')
-    return
-  }
-  assert.equal(res.status, 200, `expected 200 or 404, got ${res.status}`)
+  assert.equal(res.status, 200, `expected 200, got ${res.status}`)
   const spec = await res.json()
   assert.equal(spec.openapi?.startsWith('3.1'), true, 'expected an OpenAPI 3.1 document')
   assert.ok(spec.paths?.['/jobs'], 'spec must document /jobs')
